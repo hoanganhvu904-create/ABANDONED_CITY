@@ -1,0 +1,8 @@
+.godot/
+build/
+*.apk
+*.aab
+godot.zip
+templates.tpz
+godot-bin/
+template-files/

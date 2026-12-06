@@ -1,0 +1,51 @@
+extends CanvasLayer
+
+@onready var status_label: Label = $Panel/VBox/Status
+@onready var health_bar: ProgressBar = $Panel/VBox/Health
+@onready var stamina_bar: ProgressBar = $Panel/VBox/Stamina
+@onready var inventory_label: Label = $Panel/VBox/Inventory
+
+var player: PlayerController
+
+func _ready() -> void:
+    player = get_tree().get_first_node_in_group("player") as PlayerController
+    _make_touch_buttons()
+    _refresh_inventory()
+
+func _process(_delta: float) -> void:
+    if is_instance_valid(player):
+        health_bar.value = player.health
+        stamina_bar.value = player.stamina
+        status_label.text = "HP %d   STAMINA %d   HUNGER %d   THIRST %d" % [
+            int(player.health), int(player.stamina), int(player.hunger), int(player.thirst)
+        ]
+
+func _refresh_inventory() -> void:
+    var inventory := get_tree().get_first_node_in_group("inventory")
+    if inventory:
+        inventory_label.text = "BAG: " + str(inventory.items)
+
+func _make_touch_buttons() -> void:
+    # Touch UI buttons simulate the same actions as keyboard input.
+    var controls := $TouchControls
+    _add_action_button(controls, "↑", Vector2(92, -150), "move_forward")
+    _add_action_button(controls, "↓", Vector2(92, -55), "move_back")
+    _add_action_button(controls, "←", Vector2(42, -102), "move_left")
+    _add_action_button(controls, "→", Vector2(142, -102), "move_right")
+    _add_action_button(controls, "RUN", Vector2(-190, -120), "sprint")
+    _add_action_button(controls, "USE", Vector2(-95, -65), "interact")
+    _add_action_button(controls, "JUMP", Vector2(-95, -145), "jump")
+
+func _add_action_button(parent: Control, caption: String, offset: Vector2, action: String) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(72, 64)
+    button.anchor_left = 1.0 if offset.x < 0 else 0.0
+    button.anchor_right = button.anchor_left
+    button.anchor_top = 1.0
+    button.anchor_bottom = 1.0
+    button.position = offset
+    button.modulate = Color(1, 1, 1, 0.78)
+    button.button_down.connect(func(): Input.action_press(action))
+    button.button_up.connect(func(): Input.action_release(action))
+    parent.add_child(button)
