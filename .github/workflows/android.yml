@@ -1,8 +1,9 @@
- name: Build ABANDONED CITY Android
+name: Build ABANDONED CITY Android
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -54,7 +55,6 @@ jobs:
       - name: Configure Android export
         run: |
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
-
           keytool -genkeypair -v \
             -keystore "$HOME/.android/debug.keystore" \
             -storepass android \
